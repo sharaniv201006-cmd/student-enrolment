@@ -1,17 +1,20 @@
+require('dotenv').config();
+
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const path = require('path');
-const db = require('./database/db');
+const fs = require('fs');
 
+const db = require('./database/db');
 const studentRoutes = require('./routes/students');
 const courseRoutes = require('./routes/courses');
 
 const app = express();
 const server = http.createServer(app);
 
-// Setup Socket.io with CORS enabled for frontend connection
+// Socket.io
 const io = new Server(server, {
   cors: {
     origin: '*',
@@ -23,58 +26,71 @@ const io = new Server(server, {
 app.use(cors());
 app.use(express.json());
 
-// Inject Socket.io into Request object for API routes
+// Make Socket.io available to routes
 app.use((req, res, next) => {
   req.io = io;
   next();
 });
 
-// Register API Routes
+// API Routes
 app.use('/api/students', studentRoutes);
 app.use('/api/courses', courseRoutes);
 
-// Database Connection & Health Verification Endpoint
-app.get('/api/db-status', (req, res) => {
+// Database status
+app.get('/api/db-status', async (req, res) => {
   try {
-    const students = db.getStudents();
-    const courses = db.getCourses();
+    const students = await db.getStudents();
+    const courses = await db.getCourses();
+
     res.json({
       connected: true,
-      databaseType: 'Persistent File-Backed Database (enrolments.json)',
+      databaseType: 'Supabase',
       studentsCount: students.length,
       coursesCount: courses.length,
       timestamp: new Date().toISOString()
     });
   } catch (error) {
+    console.error('Database status error:', error);
+
     res.status(500).json({
       connected: false,
-      error: error.message
+      databaseType: 'Supabase',
+      error: error.message || 'Database connection failed',
+      timestamp: new Date().toISOString()
     });
   }
 });
 
-// Health Check Endpoint
+// Health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', serverTime: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    serverTime: new Date().toISOString()
+  });
 });
 
-// Serve frontend static build files in production deployment
+// Serve frontend build
 const frontendBuildPath = path.join(__dirname, '../frontend/dist');
+
 app.use(express.static(frontendBuildPath));
 
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api')) {
     return next();
   }
+
   const indexPath = path.join(frontendBuildPath, 'index.html');
-  if (require('fs').existsSync(indexPath)) {
+
+  if (fs.existsSync(indexPath)) {
     res.sendFile(indexPath);
   } else {
-    res.send('SMVEC Enrolment API is running. Build frontend with "npm run build" in frontend folder to view UI.');
+    res.send(
+      'SMVEC Enrolment API is running. Build frontend with "npm run build" in frontend folder to view UI.'
+    );
   }
 });
 
-// Socket.io Connection Event Handlers
+// Socket.io events
 io.on('connection', (socket) => {
   console.log(`⚡ Client connected via WebSocket: ${socket.id}`);
 
@@ -83,11 +99,13 @@ io.on('connection', (socket) => {
   });
 });
 
+// Start server
 const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {
-  console.log(`====================================================`);
+  console.log('====================================================');
   console.log(`🚀 SMVEC Enrolment Server running on http://localhost:${PORT}`);
-  console.log(`📡 Real-Time Socket.io Server active`);
-  console.log(`====================================================`);
+  console.log('📡 Real-Time Socket.io Server active');
+  console.log('🗄️ Database: Supabase');
+  console.log('====================================================');
 });
