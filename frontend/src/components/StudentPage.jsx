@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE_URL } from '../config';
 
 export default function StudentPage({ socket, students, courses, onRefresh }) {
   const [formData, setFormData] = useState({
@@ -67,7 +68,7 @@ export default function StudentPage({ socket, students, courses, onRefresh }) {
     setSuccessMsg('');
 
     try {
-      const response = await fetch('/api/students', {
+      const response = await fetch(`${API_BASE_URL}/api/students`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)

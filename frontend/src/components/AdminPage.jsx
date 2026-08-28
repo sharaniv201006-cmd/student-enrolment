@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../config';
 
 export default function AdminPage({ students, courses, onRefresh }) {
   const [showAddModal, setShowAddModal] = useState(false);
@@ -24,7 +25,7 @@ export default function AdminPage({ students, courses, onRefresh }) {
     setAlertMsg({ type: '', text: '' });
 
     try {
-      const res = await fetch('/api/students', {
+      const res = await fetch(`${API_BASE_URL}/api/students`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(addFormData)
@@ -70,7 +71,7 @@ export default function AdminPage({ students, courses, onRefresh }) {
     setAlertMsg({ type: '', text: '' });
 
     try {
-      const res = await fetch(`/api/students/${editingStudent}`, {
+      const res = await fetch(`${API_BASE_URL}/api/students/${editingStudent}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editFormData)
@@ -92,7 +93,7 @@ export default function AdminPage({ students, courses, onRefresh }) {
 
     setAlertMsg({ type: '', text: '' });
     try {
-      const res = await fetch(`/api/students/${student.id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/students/${student.id}`, {
         method: 'DELETE'
       });
       const data = await res.json();

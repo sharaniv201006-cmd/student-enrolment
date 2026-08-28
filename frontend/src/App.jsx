@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import StudentPage from './components/StudentPage';
 import AdminPage from './components/AdminPage';
+import { API_BASE_URL } from './config';
 
 // Initialize Socket.io connection
-const socket = io();
+const socket = io(API_BASE_URL || undefined);
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('student');
@@ -18,9 +19,9 @@ export default function App() {
   const fetchData = async () => {
     try {
       const [resStudents, resCourses, resDbStatus] = await Promise.all([
-        fetch('/api/students'),
-        fetch('/api/courses'),
-        fetch('/api/db-status')
+        fetch(`${API_BASE_URL}/api/students`),
+        fetch(`${API_BASE_URL}/api/courses`),
+        fetch(`${API_BASE_URL}/api/db-status`)
       ]);
 
       if (resStudents.ok && resCourses.ok) {
