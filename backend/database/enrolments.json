@@ -1,5 +1,5 @@
 {
-  "nextStudentId": 9,
+  "nextStudentId": 11,
   "courses": [
     {
       "id": 1,
@@ -73,6 +73,42 @@
     }
   ],
   "students": [
+    {
+      "id": 10,
+      "reg_no": "1232",
+      "name": "arjun",
+      "email": "arju345@gmail.com",
+      "phone": "1234567893",
+      "board": "State Board",
+      "maths": 90,
+      "physics": 79,
+      "chemistry": 92,
+      "aggregate_pct": 87,
+      "cutoff_score": 175.5,
+      "course_code": "EEE",
+      "status": "SELECTED",
+      "reason": "Meets all eligibility criteria for EEE (B.Tech Electrical & Electronics Engineering)",
+      "created_at": "2026-08-27T18:11:35.764Z",
+      "updated_at": "2026-08-27T18:11:35.764Z"
+    },
+    {
+      "id": 9,
+      "reg_no": "1234",
+      "name": "yuvasri",
+      "email": "yuva123@gmail.com",
+      "phone": "1234567890",
+      "board": "State Board",
+      "maths": 89,
+      "physics": 90,
+      "chemistry": 92,
+      "aggregate_pct": 90.33,
+      "cutoff_score": 180,
+      "course_code": "IT",
+      "status": "SELECTED",
+      "reason": "Meets all eligibility criteria for IT (B.Tech Information Technology)",
+      "created_at": "2026-08-27T18:10:15.153Z",
+      "updated_at": "2026-08-27T18:10:15.153Z"
+    },
     {
       "id": 8,
       "reg_no": "3004",
